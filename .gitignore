@@ -1,0 +1,7 @@
+# Raw Blender render frames — not used by the site (the site uses assets/scrub/*.webp).
+# Regenerate with process_frames.py if needed.
+assets/frames/
+
+# OS cruft
+Thumbs.db
+.DS_Store

@@ -1,0 +1,67 @@
+:root {
+  --silver-1: #ffffff;
+  --silver-2: #aab6c6;
+  --ink: #e9eef5;
+  --muted: #9aa6b6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+.film { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+
+/* 2.39:1 stage */
+.stage {
+  position: relative; overflow: hidden;
+  width: 100vw; height: calc(100vw / 2.39);
+  max-height: 100vh; max-width: calc(100vh * 2.39);
+  background: #05070a;
+}
+#reel { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* left scrim -> readability + showcase separation (microscope sits on the right) */
+.scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5,7,10,0.86) 0%, rgba(5,7,10,0.55) 26%, rgba(5,7,10,0) 50%); }
+
+.vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 160px 20px rgba(0,0,0,0.35); }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .6s steps(3) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 50%{transform:translate(-3%,2%)} 100%{transform:translate(2%,-2%)} }
+
+/* ---------- TEXT: left column, no overlap with the microscope ---------- */
+.scene { position: absolute; top: 0; bottom: 0; left: 6.5%; right: 50%;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  text-align: left; opacity: 0; pointer-events: none; }
+.btn3d { pointer-events: auto; margin-top: 0; opacity: 0; display: inline-flex; align-items: center; gap: 11px;
+  padding: 13px 28px; border-radius: 999px; text-decoration: none; font-weight: 500; font-size: 15px; letter-spacing: .02em;
+  color: #eef3f9; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(6px); transition: transform .18s, background .25s, border-color .25s; }
+.btn3d:hover { transform: translateY(-3px); background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
+.btn3d .dot { width: 8px; height: 8px; border-radius: 50%; background: #eef3f9; box-shadow: 0 0 12px rgba(238,243,249,.9); }
+
+/* loader + poster */
+.boot { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #05070a; transition: opacity .6s; }
+.boot p { margin-top: 13px; color: #6f7c8e; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; }
+.boot-bar { width: 150px; height: 2px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
+.boot-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fff, #aab6c6); }
+body:not(.loading) .boot { opacity: 0; pointer-events: none; }
+#poster { display: none; }
+
+/* ============ TIMELINE ============ */
+.stage { animation-play-state: paused; }
+body.run .stage { animation: stageIn 1.2s ease both; }
+@keyframes stageIn { 0%{opacity:0} 100%{opacity:1} }
+body.run .btn3d { animation: fadeUp .7s ease 1.2s both; }
+@keyframes fadeUp { 0%{opacity:0; transform: translateY(12px)} 100%{opacity:1; transform:none} }
+
+/* small screens: widen text column, strengthen scrim */
+@media (max-width: 820px) {
+  .scene { right: 30%; left: 7%; }
+  .scrim { background: linear-gradient(90deg, rgba(5,7,10,0.9) 0%, rgba(5,7,10,0.6) 40%, rgba(5,7,10,0.1) 75%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film { display: none; }
+  #poster { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+}
